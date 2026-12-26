@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Kart over Alonissos</title>
+<meta name="description" content="Interaktivt kart over Alonissos med byer, strender, severdigheter og ti steder å bo.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#24517a">
+<meta property="og:title" content="Alonissos 3.–9. juli 2027">
+<meta property="og:description" content="Kart, dagsplan, strender, restauranter og steder å bo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2324517a'/%3E%3Cpath d='M4 12a8 8 0 0 1 16 0z' fill='%23ffc52e'/%3E%3Cpath d='M12 11v7' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@font-face{font-family:Commissioner;font-weight:100 900;font-display:swap;src:url(commissioner.woff2) format('woff2')}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1f2b);--ink:light-dark(#10242f,#eaf3f6);--mut:light-dark(#4d626d,#a5bac4);--line:light-dark(#d9e2e6,#24404f);--soft:light-dark(#eef5f7,#143040);--link:light-dark(#0b5c86,#7fd0ea);--sea:#2a5b83;
+--by:#1d2b33;--strand:#ffc52e;--unik:#e01f74;--sight:#fff;--hus:#cf3f0a;--resort:#7a3bb8;--hotell:#1a43ad}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Commissioner,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0}h1,h2,h3{line-height:1.1;text-wrap:balance}a{color:var(--link)}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--strand);outline-offset:2px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic .f{fill:currentColor}
+.by{--c:var(--by);--t:#fff}.strand{--c:var(--strand);--t:#2b2205}.unik{--c:var(--unik);--t:#fff}.sight{--c:var(--sight);--t:#1d2b33}.hus{--c:var(--hus);--t:#fff}.resort{--c:var(--resort);--t:#fff}.hotell{--c:var(--hotell);--t:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:100svh;min-height:640px}
+.mw{position:relative}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.map{position:relative;height:100%;overflow:hidden;-webkit-touch-callout:none;background:var(--sea);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.map.sat{background:#23304e}.map.drag{cursor:grabbing}
+.pic{position:absolute;left:0;top:0;transform-origin:0 0;width:2048px;height:2304px;max-width:none;pointer-events:none}
+.map .s{display:none}.map.sat .s{display:block}.map.sat .r{display:none}
+.lay{position:absolute;left:0;top:0;width:0;height:0}.lay svg.ln{position:absolute;overflow:visible;width:1px;height:1px;pointer-events:none}
+.pin{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;height:34px;padding:0 11px 0 6px;border:2px solid #fff;border-radius:17px;background:var(--c);color:var(--t);font-size:14px;font-weight:600;line-height:1;white-space:nowrap;box-shadow:0 2px 7px rgba(6,24,38,.45)}
+.pin.sight{border-color:#1d2b33}
+.pin.hus,.pin.resort,.pin.hotell{border-radius:8px}
+.pin:hover{filter:brightness(1.1)}.pin.on{outline:4px solid #fff;outline-offset:0;box-shadow:0 0 0 7px rgba(6,24,38,.55)}
+.pin.m1{width:32px;height:32px;padding:0;justify-content:center}.pin.m1 span,.pin.m1 em,.pin.m0>*{display:none}
+.pin.m0{width:34px;height:34px;padding:0;border:0;background:none;box-shadow:none;justify-content:center;z-index:1}.pin.m1{z-index:2}.pin.m2{z-index:3}.pin.on{z-index:5}
+.pin.m0::before{content:"";width:15px;height:15px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 1px 4px rgba(6,24,38,.5)}.pin.m0.sight::before{border-color:#1d2b33}.pin.m0.hus::before,.pin.m0.resort::before,.pin.m0.hotell::before{border-radius:4px}
+@media(hover:hover){.pin.m0:hover{z-index:6}.pin.m0:hover::before{transform:scale(1.25)}.pin.m0:hover::after{content:attr(data-n);position:absolute;left:30px;top:3px;background:#10242f;color:#fff;padding:7px 10px;border-radius:6px;font-size:14px}}
+.pin em{display:none;font-style:normal;font-weight:500}.full .pin.m2 em,.pin.on em{display:inline}
+#tomap{display:none}
+.hint{position:absolute;left:14px;top:14px;color:#fff;font-weight:600;font-size:15px;line-height:1.3;pointer-events:none;text-shadow:0 1px 5px rgba(8,34,54,.8);transition:opacity .2s}.hint.off{opacity:0}
+.ctl{position:absolute;right:14px;top:14px;display:grid;gap:8px;justify-items:end}
+.ctl button{height:44px;min-width:44px;padding:0 12px;border:0;border-radius:8px;background:#fff;color:#10242f;font-weight:600;font-size:15px;box-shadow:0 1px 5px rgba(6,24,38,.35)}
+.ctl .z{font-size:22px;padding:0}.ctl .zz{display:grid;gap:1px}
+.cats{position:absolute;right:14px;bottom:14px;background:#fff;color:#10242f;border-radius:10px;padding:8px;display:grid;gap:2px;box-shadow:0 2px 10px rgba(6,24,38,.35)}
+.cats button{display:flex;align-items:center;gap:10px;min-height:38px;padding:2px 12px 2px 6px;border:0;border-radius:7px;background:none;text-align:left;font-size:15px;color:#10242f}
+.cats button:hover{background:#eef5f7}
+.cats i{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--c);color:var(--t);flex:none;border:2px solid transparent}.cats .sight i{border-color:#1d2b33}.cats .hus i,.cats .resort i,.cats .hotell i{border-radius:7px}.cats i .ic{width:16px;height:16px}
+.cats button[data-c][aria-pressed=false]{opacity:.42}.cats .all{font-weight:600;padding-left:12px;justify-content:center;background:#e4eef2}.cats b{margin-left:auto;font-weight:500;color:#4d626d;padding-left:8px}
+.att{position:absolute;left:10px;bottom:6px;font-size:13px;color:#fff;opacity:.85;text-shadow:0 1px 3px #06202f}.att a{color:#fff}
+@media(max-width:899px){
+.app{display:block;height:auto;min-height:0;position:relative}
+.mw{position:sticky;top:0;z-index:0}.map{height:56svh;min-height:350px}
+.hint{left:12px;top:10px;font-size:14px}
+.ctl{right:12px;bottom:12px}.ctl button{padding:0 14px}#prbtn{display:none}.ctl{pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;top:12px}.ctl button{pointer-events:auto}.ctl .zz{order:-1;margin-bottom:auto}.ctl .z{width:44px}
+.att{bottom:4px}
+.pin{height:30px;padding:0 9px 0 5px;gap:4px;font-size:13px;border-radius:15px}.pin .ic{width:17px;height:17px}
+.cats{position:static;display:flex;gap:8px;overflow-x:auto;border-radius:0;padding:9px 16px 25px;box-shadow:none;background:#173f5e;scrollbar-width:none;touch-action:pan-x}.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;background:#fff;border-radius:22px;min-height:44px;padding-right:14px}.cats button:hover{background:#fff}.cats button[data-c][aria-pressed=false]{opacity:.5}.cats .all{background:#ffc52e;padding:2px 16px}
+#tomap:not([hidden]){display:block;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;height:48px;padding:0 22px;border:0;border-radius:24px;background:#10242f;color:#fff;font-weight:600;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 4px 14px rgba(0,0,0,.4)}
+}
+</style>
+
+<style>
+.intro{background:#24517a;color:#fff;padding:clamp(20px,2.6vw,34px) max(16px,2.4vw) clamp(20px,2.4vw,30px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:18px clamp(28px,4.5vw,72px);align-items:start}
+.intro h1{font-size:clamp(36px,4.2vw,58px);font-weight:700}.intro .ld{margin-top:10px;font-size:17px;max-width:46ch}
+.intro .wh{margin-top:8px;font-weight:600;font-size:16px;color:#ffd25c}.intro .jl{margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 20px}.intro .jl a{color:#fff;font-weight:600;font-size:15px;min-height:32px;display:inline-flex;align-items:center}
+.intro dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px clamp(22px,3vw,44px)}
+.intro dt{color:#ffd25c;font-weight:700;font-size:17px}.intro dd{font-size:16px;line-height:1.5;margin-top:2px;text-wrap:pretty}
+.intro dd button{border:0;background:none;padding:0;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-align:left}.intro dd button:hover{text-decoration-thickness:2px}
+@media(max-width:899px){.intro{grid-template-columns:minmax(0,1fr);gap:14px;padding:18px 16px 18px}.intro .ld{font-size:16px;margin-top:6px;line-height:1.45}.intro .wh{font-size:15px;margin-top:6px}.intro .jl{margin-top:4px;gap:0 18px}.intro dl{grid-template-columns:minmax(0,1fr);gap:9px}.intro dl>div{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px}.intro dt{font-size:15px;line-height:1.55}.intro dd{font-size:15px;line-height:1.5;margin:0}}
+</style>
+<header class="intro">
+  <div><h1>Alonissos</h1><p class="ld">Den villeste og roligste av de bebodde Sporadene: furuskog, hvite steinstrender og et vernet hav rundt. Fra Patitiri når dere de store strendene på under en halvtime.</p>
+  <p class="wh">3.–9. juli 2027. To voksne og barn på 18, 15 og 13 år, med leiebil.</p>
+  <p class="jl"><a href="#uken">Reise og dagsplan</a><a href="#priser">Priser på ti bosteder</a><a href="#presse">Hva reisepressen sier</a></p></div>
+  <dl>
+    <div><dt>Byer</dt><dd><button data-go="chora">Chora</button> for solnedgang og middag, <button data-go="stenivala">Steni Vala</button> for fisk på kaien og <button data-go="patitiri">Patitiri</button> for ferge, båtturer og butikker.</dd></div>
+    <div><dt>Strender</dt><dd><button data-go="kokkinokastro">Kokkinokastro</button> er vakrest, <button data-go="agios-dimitrios">Agios Dimitrios</button> mest kjent, <button data-go="chrisi-milia">Chrisi Milia</button> har sand og <button data-go="leftos-gialos">Leftos Gialos</button> best lunsj.</dd></div>
+    <div><dt>Natur</dt><dd>En båtdag i <button data-go="munkesel">marineparken</button>, øde bukter på <button data-go="peristera-strand">Peristera</button> og kjøreturen langs åsryggen til <button data-go="gerakas">Gerakas</button>.</dd></div>
+    <div><dt>Å se</dt><dd><button data-go="vraket">Skipsvraket ved Peristera</button>, <button data-go="munkesel">munkeselsenteret</button> på havnen og oldtidsverkstedet ved <button data-go="tsoukalia">Tsoukalia</button>.</dd></div>
+  </dl>
+</header>
+
+<main class="app" id="kart">
+  <div class="mw">
+    <div class="map" id="mapbox" role="group" aria-label="Kart over Alonissos med klikkbare steder">
+      <img class="pic r" src="img/map.jpg" alt="" draggable="false"><img class="pic s" src="img/sat.jpg" alt="" draggable="false" loading="lazy">
+      <div class="lay" id="layer"></div>
+      <p class="hint" id="hint">Zoom inn, så får prikkene navn</p>
+      <div class="ctl"><button id="basebtn" type="button">Satellitt</button><button id="fitbtn" type="button">Hele øya</button><button id="prbtn" type="button">Priser</button><div class="zz"><button class="z" id="zin" type="button" aria-label="Zoom inn">+</button><button class="z" id="zout" type="button" aria-label="Zoom ut">−</button></div></div>
+      <div class="att" id="att"></div>
+    </div>
+    <div class="cats" id="catsbox" role="group" aria-label="Vis eller skjul typer steder"></div>
+  </div>
+  <style>
+  .side{overflow-y:auto;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column}.side>*{flex:none}.gal{order:0}.hd{order:1;padding:14px 22px 0;display:grid;gap:12px}.bd{order:2}
+  .gal{position:relative;background:var(--soft)}.gal ul{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;list-style:none;padding:0;scrollbar-width:none}.gal ul::-webkit-scrollbar{display:none}
+  .gal li{flex:0 0 100%;scroll-snap-align:start}.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+  .gal small{display:block;padding:7px 22px 0;font-size:13px;color:var(--mut);background:var(--bg)}
+  .gal .nv{position:absolute;top:0;width:52px;aspect-ratio:auto;height:calc(100% - 28px);border:0;background:none;color:#fff;font-size:34px;text-shadow:0 1px 6px #000,0 0 2px #000}.gal .nv.p{left:0}.gal .nv.n{right:0}
+  .bd{padding:14px 22px 30px;display:grid;gap:16px}
+  .tag{display:inline-flex;align-items:center;gap:7px;justify-self:start;background:var(--c);color:var(--t);padding:4px 12px 4px 8px;border-radius:7px;font-size:14px;font-weight:600}.tag.sight{border:1px solid #1d2b33}.tag.by{border:1px solid light-dark(#1d2b33,#6f8793)}.tag .ic{width:17px;height:17px}
+  .hd h2{font-size:34px;font-weight:700}.hd .v{font-size:19px;line-height:1.35;font-weight:500}
+  .pr{background:var(--soft);border-radius:10px;padding:16px 18px;display:grid;gap:10px}.pr .n{font-size:32px;font-weight:700;line-height:1}.pr .n small{font-size:16px;font-weight:500}
+  .pr dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;font-size:15px}.pr dt{font-weight:600}
+  .pc{display:grid;gap:12px}.pc h3{font-size:16px;margin-bottom:4px}.pc ul{padding-left:19px}.pc li{margin:3px 0}
+  .ps{background:var(--soft);border-radius:10px;padding:14px 18px 16px;display:grid;gap:8px;font-size:15px}.ps h3{font-size:16px}.ps a{font-weight:600}
+  .fx{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px 14px;border-top:1px solid var(--line);padding-top:14px;font-size:15px}.fx dt{color:var(--mut)}
+  .lk{display:flex;flex-wrap:wrap;gap:8px}.lk a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--soft);font-weight:600;font-size:15px;text-decoration:none}.lk a.m{background:var(--ink);color:var(--bg)}
+  .nr{border-top:1px solid var(--line);padding-top:14px}.nr h3{font-size:16px;margin-bottom:6px}.nr button{display:flex;width:100%;gap:10px;align-items:center;min-height:44px;padding:4px 0;border:0;background:none;text-align:left;font-size:15px}.nr button span{text-decoration:underline;text-underline-offset:3px}.nr button b{margin-left:auto;font-weight:500;color:var(--mut);white-space:nowrap}
+  .nr i{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--c);color:var(--t);flex:none}.nr i.sight{border:1px solid #1d2b33}.nr i .ic{width:15px;height:15px}
+  @media(max-width:899px){.side{border:0;overflow:visible;position:relative;z-index:1;margin-top:-16px;border-radius:18px 18px 0 0}.hd{order:-1;padding:18px 16px 16px;gap:10px}.hd h2{font-size:30px}.hd .v{font-size:17px}.bd{padding:16px 16px 34px}.gal small{padding:7px 16px 0}.gal .nv{width:60px}}
+  </style>
+  <section class="side" id="side" aria-label="Valgt sted"></section>
+  <button id="tomap" type="button" hidden>Til kartet</button>
+</main>
+
+
+<style>
+.week{position:relative;z-index:1;background:var(--bg);padding:clamp(34px,5vw,68px) max(5vw,16px)}
+.week h2{font-size:clamp(30px,3.6vw,46px);font-weight:700}
+.week .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:26px clamp(30px,5vw,80px);margin-top:22px;align-items:start}
+.week dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;background:var(--soft);border-radius:10px;padding:18px 20px;font-size:16px}.week dt{font-weight:700}
+.week ol{list-style:none;margin:0;padding:0}.week li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line)}.week li:first-child{border-top:0;padding-top:0}
+.week li button{border:0;background:none;padding:0;color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.week .nt{margin-top:14px;font-size:15px;color:var(--mut);max-width:66ch}
+.cost .in>p button{border:0;background:none;padding:0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:780px){.week .two{grid-template-columns:minmax(0,1fr)}.week dl{padding:16px}}
+</style>
+<section class="week" id="uken"><div class="in">
+  <h2>Forslag til uken</h2>
+  <div class="two">
+    <dl>
+      <dt>Hvem</dt><dd>To voksne og barn på 18, 15 og 13 år</dd>
+      <dt>Alonissos</dt><dd>Seks netter, lørdag 3. til fredag 9. juli</dd>
+      <dt>Skiathos</dt><dd>Siste natt, 9. til 10. juli, siden flyet hjem går tidlig</dd>
+      <dt>Fly</dt><dd>Direkte fra Oslo med Apollo, 42&nbsp;230&nbsp;kr for alle fem da det ble sjekket i desember 2026. Fly mellom Trondheim og Oslo kommer i tillegg</dd>
+      <dt>Båt</dt><dd>Rundt 1 t 35 min med hurtigbåt mellom Skiathos og Patitiri</dd>
+      <dt>Natt før</dt><dd>Sov på Gardermoen. Flyet går 06.00</dd>
+    </dl>
+    <div><ol><li><b>Lør 3.</b><span>Fly fra Oslo 06.00, framme på Skiathos 10.35. Hurtigbåt til <button type="button" data-go="patitiri">Patitiri</button>, hent bilen og ta et bad på <button type="button" data-go="roussoum">Roussoum</button>. Middag på havnen.</span></li><li><b>Søn 4.</b><span><button type="button" data-go="kokkinokastro">Kokkinokastro</button> på formiddagen, lunsj på <button type="button" data-go="leftos-gialos">Leftos Gialos</button> og solnedgang og middag i <button type="button" data-go="chora">Chora</button>.</span></li><li><b>Man 5.</b><span>Dagstur med båt i <button type="button" data-go="munkesel">marineparken</button>, fra rundt kl. 10 til 18.30.</span></li><li><b>Tir 6.</b><span><button type="button" data-go="agios-dimitrios">Agios Dimitrios</button> før parkeringen fylles. Fiskemiddag i <button type="button" data-go="stenivala">Steni Vala</button>.</span></li><li><b>Ons 7.</b><span>Sand og langgrunt på <button type="button" data-go="chrisi-milia">Chrisi Milia</button>, sent bad på <button type="button" data-go="gialia">Gialia</button> og middag i <button type="button" data-go="chora">Chora</button>.</span></li><li><b>Tor 8.</b><span>Lei båt til <button type="button" data-go="vraket">skipsvraket</button> og <button type="button" data-go="peristera-strand">stranden på Peristera</button>. Ta med mat. Middag i <button type="button" data-go="kalamakia">Kalamakia</button>.</span></li><li><b>Fre 9.</b><span>Siste bad på <button type="button" data-go="megalos-mourtias">Megalos Mourtias</button>, helst før kl. 11.30. Båt til Skiathos på ettermiddagen og siste natt der.</span></li><li><b>Lør 10.</b><span>Fly fra Skiathos 11.35, framme i Oslo 14.10.</span></li></ol>
+    <p class="nt">Flytt båtdagene etter vinden. Rutetidene for båtene i juli 2027 var ikke lagt ut da siden ble laget. Ingenting er bestilt.</p></div>
+  </div>
+</div></section>
+
+<style>
+.cost,.foot{position:relative;z-index:1;background:var(--bg)}.cost{background:#ffc52e;color:#2b2205;padding:clamp(34px,5vw,68px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}.cost h2{font-size:clamp(30px,3.6vw,46px);font-weight:700}.cost .in>p{max-width:66ch;margin-top:12px;font-size:17px}
+.rows{margin-top:26px}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr) minmax(0,1.5fr);gap:6px 28px;width:100%;padding:16px 0;border:0;border-top:1px solid rgba(43,34,5,.35);background:none;text-align:left;align-items:center}
+.row:hover .nm{text-decoration:underline;text-underline-offset:4px}
+.nm{display:flex;gap:10px;align-items:center;font-size:19px;font-weight:700;line-height:1.2}.nm i{width:32px;height:32px;display:grid;place-items:center;border-radius:7px;background:var(--c);color:var(--t);flex:none}
+.set{font-size:15px;line-height:1.45}.bar{display:grid;gap:4px}.bar div{height:16px;background:var(--c);border-radius:0 4px 4px 0}.bar p{font-size:15px}.bar b{font-size:21px}
+@media(max-width:780px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="cost" id="priser"><div class="in">
+  <h2>Fra 222 til 2 448 € per natt for dere fem</h2>
+  <p>Prisene gjelder hele familien, 3.–9. juli 2027, med rommene som er beskrevet. Villa Mare Nostrum er priset for sju netter. Alt er sjekket 26. desember 2026 og kan endre seg. Trykk på en rad for å se stedet i kartet.</p>
+  <p>Førstevalget er <button type="button" data-go="ikos-calma">Ikos Calma</button>, best kjøp er <button type="button" data-go="mare-nostrum">Villa Mare Nostrum</button>, og tryggest å reservere nå er <button type="button" data-go="yalis">Yalis</button>, som kan avbestilles gratis før 3. juni.</p>
+  <div class="rows" id="rows"></div>
+</div></section>
+
+<style>
+.press{position:relative;z-index:1;background:var(--bg);padding:clamp(34px,5vw,68px) max(5vw,16px) 0}
+.press h2{font-size:clamp(30px,3.6vw,46px);font-weight:700}.press .in>p{max-width:66ch;margin-top:12px;font-size:17px}
+.press dl{margin-top:26px}.press dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:4px 28px;padding:16px 0;border-top:1px solid var(--line)}
+.press dt{font-size:19px;font-weight:700;line-height:1.25}.press dt small{display:block;font-size:15px;font-weight:500;color:var(--mut);margin-top:3px}
+.press dd p{max-width:68ch}.press dd small{display:flex;flex-wrap:wrap;gap:0 16px;font-size:14px;margin-top:4px}.press dd small a{min-height:30px;display:inline-flex;align-items:center}
+@media(max-width:780px){.press dl>div{grid-template-columns:minmax(0,1fr)}.press dt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.press dt small{margin:0}.press dd small a{min-height:40px}}
+</style>
+<section class="press" id="presse"><div class="in">
+  <h2>Hva reisepressen sier</h2>
+  <p>Roen, skogen og havet går igjen hos nesten alle. Lonely Planet er mest konkret, og er enig med kartet om Kokkinokastro, Agios Dimitrios og fisketavernaene i Steni Vala. Lonely Planet, Michelin og Travel.gr er lest direkte. De andre er gjengitt fra nyhetssaker om artiklene.</p>
+  <dl id="media"></dl>
+</div></section>
+
+<style>
+.foot{padding:clamp(30px,4vw,52px) max(5vw,16px)}.foot .in{display:grid;gap:18px}.foot h2{font-size:26px}.foot p{max-width:70ch}.foot summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.foot ul{columns:2 340px;padding-left:18px;font-size:14px}.foot li{margin:4px 0;break-inside:avoid}
+</style>
+<footer class="foot"><div class="in">
+  <h2>Om vurderingene og bildene</h2>
+  <p>Vurderingene er skrevet av Claude ut fra annonser, reiseguider, reisemagasiner, kart og gjesteomtaler. Claude har ikke vært på øya. Priser på solsenger kommer fra gjesteomtaler og kan være høyere i 2027.</p>
+  <p>Bildene ved bostedene viser området rundt. Eiernes egne bilder ligger bak knappen «Bilder og bestilling» på hvert bosted.</p>
+  <details><summary>Fotografer og lisenser</summary><ul id="cred"></ul></details>
+  <p style="font-size:14px;color:var(--mut)">Kart: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bidragsytere</a>, høydedata fra <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. Satellitt: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> fra EOX, CC BY 4.0, med modifiserte Copernicus Sentinel-data 2016. Fargene er justert.</p>
+</div></footer>
+
+<script src="data.js"></script>
+<script>
+{
+const small=()=>innerWidth<900,$=i=>document.getElementById(i),box=$('mapbox'),layer=$('layer'),side=$('side'),pics=[...box.querySelectorAll('.pic')];
+const ICON={by:'<path d="M7 3v6a2.5 2.5 0 0 0 5 0V3M9.500 11.500V21M17.500 21V3c-2 1.200-3 4-3 7.500h3"/>',strand:'<path class="f" d="M3.500 11.500a8.500 8.500 0 0 1 17 0z"/><path d="M12 11v7.500a2 2 0 0 1-4 0M12 3V2"/>',unik:'<path class="f" d="M12 3l2.600 5.700 6.200.700-4.600 4.200 1.300 6.100L12 16.600l-5.500 3.100 1.300-6.100L3.200 9.400l6.200-.700z"/>',sight:'<path d="M4 8h3.500l1.500-3h6l1.500 3H20v11H4z"/><circle cx="12" cy="13" r="3.200"/>',hus:'<path class="f" d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/>',resort:'<path d="M11 21c0-5 .800-8 2-11M13 10c-2-3-6-3-8.500-.500M13 10c-.500-4 2.500-6 6-5.500M13 10c3-1.500 6.500 0 7 3.500M13 10c-3 .500-5 2.500-4.800 5.500"/>',hotell:'<path d="M3 19V6M3 15h18v4M21 15v-2.500a3 3 0 0 0-3-3h-7V15"/><circle cx="7" cy="11" r="1.600"/>'};
+const ic=c=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[c]}</svg>`;
+const CAT={by:'By med restauranter',strand:'Strand med taverna og solsenger',unik:'Unik strand',sight:'Severdighet',hus:'Bo i hus',resort:'Bo på resort',hotell:'Bo på hotell'};
+const nf=n=>Math.round(n).toLocaleString('nb-NO').replace(/\u00a0|\u202f/g,' ');
+const Z=4194304,K={x:2374209.0809+480,y:1598242.6421+292,s:.91};
+const proj=(la,lo)=>{const s=Math.sin(la*Math.PI/180);return [((lo+180)/360*Z-K.x)*K.s,((.5-Math.log((1+s)/(1-s))/(4*Math.PI))*Z-K.y)*K.s]};
+const by={};P.forEach(p=>{[p.x,p.y]=proj(p.la,p.lo);by[p.id]=p});
+const off=new Set();let ready=0,v={k:.5,x:0,y:0},sel=null,pos={};
+
+$('catsbox').innerHTML='<button type="button" class="all" id="onlybo" aria-pressed="false">Bare steder å bo</button>'+Object.keys(CAT).map(c=>`<button type="button" class="${c}" data-c="${c}" aria-pressed="true"><i>${ic(c)}</i>${CAT[c]}<b>${P.filter(p=>p.c===c).length}</b></button>`).join('');
+layer.innerHTML='<svg class="ln" aria-hidden="true"></svg>'+P.map(p=>`<button type="button" class="pin ${p.c}" data-id="${p.id}" data-n="${p.n}" aria-label="${p.n}, ${CAT[p.c].toLowerCase()}">${ic(p.c)}<span>${p.pn?nf(p.pn)+' €':p.s||p.n}</span>${p.pn?`<em>${p.n}</em>`:''}</button>`).join('');
+const svg=layer.querySelector('svg'),pins={};layer.querySelectorAll('.pin').forEach(b=>{pins[b.dataset.id]=b;0});
+
+const BO=/hus|resort|hotell/;let k0=.5;
+// Nivå 2 = navn, 1 = ikon, 0 = prikk. Hovedstedene har alltid navn, resten får det når man zoomer inn.
+function place(){
+  const W=box.clientWidth,H=box.clientHeight,sm=W<700,z=v.k/k0,L=P.filter(p=>!off.has(p.c)||p.id===sel),few=L.length<=12;
+  layer.classList.toggle('full',z>=2.2||few&&!sm);$('hint').classList.toggle('off',z>=1.45||few);
+  P.forEach(p=>{const e=pins[p.id],on=L.includes(p);e.hidden=!on;e.style.display=on?'':'none';p.lv=p.id===sel||p.m||few||z>=2.2||z>=1.45&&!BO.test(p.c)?2:z>=1.45?1:0;for(let i=0;i<3;i++)e.classList.toggle('m'+i,i===p.lv)});
+  const B=L.map(p=>{const e=pins[p.id],w=p.lv?e.offsetWidth:15,h=p.lv?e.offsetHeight:15,ax=p.x*v.k,ay=p.y*v.k,s=p.lv?p.m||'t':'';
+    return {p,w,h,ax,ay,d:!p.lv,x:ax+(s==='r'?w/2+11:s==='l'?-w/2-11:0),y:ay+(s==='t'?-h/2-9:s==='b'?h/2+9:0)}});
+  for(const b of B){b.tx=b.x;b.ty=b.y;const x=b.ax+v.x,y=b.ay+v.y;b.in=x>-20&&x<W+20&&y>-20&&y<H+20}
+  // Knapper og tegnforklaring er faste hindringer for navnene
+  const R=box.getBoundingClientRect(),O=[...box.parentElement.querySelectorAll('.ctl button,.cats')].map(e=>e.getBoundingClientRect()).filter(q=>q.width&&q.top<R.bottom-4).map(q=>({x:(q.left+q.right)/2-R.left-v.x,y:(q.top+q.bottom)/2-R.top-v.y,w:q.width,h:q.height}));
+  for(let i=0;i<280;i++){
+    for(const b of B)if(b.in&&!b.d){b.x=Math.min(W-6-b.w/2-v.x,Math.max(6+b.w/2-v.x,b.x));b.y=Math.min(H-(sm?26:6)-b.h/2-v.y,Math.max(6+b.h/2-v.y,b.y))}
+    for(const b of B)if(b.in&&!b.d)for(const o of O){const dx=b.x-o.x,dy=b.y-o.y,ox=(b.w+o.w)/2+6-Math.abs(dx),oy=(b.h+o.h)/2+6-Math.abs(dy);if(ox>0&&oy>0){if(ox<oy*1.6)b.x+=ox*(dx<0?-1:1);else b.y+=oy*(dy<0?-1:1)}}
+    if(i<220)for(const b of B){const f=b.d?.12:.03;b.x+=(b.tx-b.x)*f;b.y+=(b.ty-b.y)*f}
+    for(let a=0;a<B.length;a++)for(let c=a+1;c<B.length;c++){const A=B[a],C=B[c],dx=C.x-A.x,dy=C.y-A.y;
+      if(A.d&&C.d){const d=Math.hypot(dx,dy)||.1,g=17-d;if(g>0){const ux=(dx||.1)/d*g/2,uy=dy/d*g/2;A.x-=ux;A.y-=uy;C.x+=ux;C.y+=uy}continue}
+      const ox=(A.w+C.w)/2+4-Math.abs(dx),oy=(A.h+C.h)/2+4-Math.abs(dy);if(ox<=0||oy<=0)continue;
+      const fa=A.d?.15:C.d?.85:.5,fc=1-fa;if(ox<oy*1.6){const m=ox*(dx<0?-1:1);A.x-=m*fa;C.x+=m*fc}else{const m=oy*(dy<0?-1:1);A.y-=m*fa;C.y+=m*fc}}
+    for(const b of B)if(b.d)for(const q of B)if(!q.d){const dx=b.x-q.ax,dy=b.y-q.ay,d=Math.hypot(dx,dy)||.1;if(d<15){b.x+=(dx||.1)/d*(15-d);b.y+=dy/d*(15-d)}}
+  }
+  svg.innerHTML=B.filter(b=>!b.d).map(b=>`<line x1="${b.ax}" y1="${b.ay}" x2="${b.x}" y2="${b.y}" stroke="#fff" stroke-width="2.500"/><circle cx="${b.ax}" cy="${b.ay}" r="4.500" stroke="#fff" stroke-width="2" style="fill:var(--${b.p.c==='sight'?'by':b.p.c})"/>`).join('');
+  for(const b of B){b.p.cx=b.x;b.p.cy=b.y;const o=b.d?17:0;pins[b.p.id].style.transform=`translate(${b.x-(o||b.w/2)}px,${b.y-(o||b.h/2)}px)`}
+}
+function draw(re){for(const e of pics)e.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.k})`;layer.style.transform=`translate(${v.x}px,${v.y}px)`;if(re)place()}
+function clamp(){const w=box.clientWidth,h=box.clientHeight;v.x=Math.min(w*.7,Math.max(w*.3-2048*v.k,v.x));v.y=Math.min(h*.7,Math.max(h*.3-2304*v.k,v.y))}
+function zoom(f,cx=box.clientWidth/2,cy=box.clientHeight/2){const k=Math.min(3.2,Math.max(.13,v.k*f));v.x=cx-(cx-v.x)*k/v.k;v.y=cy-(cy-v.y)*k/v.k;v.k=k;clamp();draw(1)}
+function fit(la1,lo1,la2,lo2,base){const [x1,y1]=proj(la2,lo1),[x2,y2]=proj(la1,lo2),w=box.clientWidth,h=box.clientHeight,big=w>=700,l=big?70:22,r=big?80:20,t=big?70:64,b=big?26:40;v.k=Math.min((w-l-r)/(x2-x1),(h-t-b)/(y2-y1));if(base)k0=v.k;v.x=l+(w-l-r-(x2-x1)*v.k)/2-x1*v.k;v.y=t+(h-t-b-(y2-y1)*v.k)/2-y1*v.k;draw(1)}
+const home=()=>fit(39.1285,23.835,39.2265,box.clientWidth<700?23.962:23.976,1),whole=()=>fit(39.128,23.83,39.295,23.99);
+
+const ptr=new Map();let start=null,moved=false;
+box.addEventListener('pointerdown',e=>{if(e.target.closest('.ctl,.cats,.att'))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=false;start=[e.clientX,e.clientY]});
+addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+  if(ptr.size===1){if(!moved&&Math.hypot(n[0]-start[0],n[1]-start[1])<6)return;moved=true;box.classList.add('drag');v.x+=n[0]-o[0];v.y+=n[1]-o[1];clamp();ptr.set(e.pointerId,n);draw()}
+  else{moved=true;const q=[...ptr].find(([i])=>i!==e.pointerId)[1],r=box.getBoundingClientRect(),d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(n[0]-q[0],n[1]-q[1]);ptr.set(e.pointerId,n);if(d0>0)zoom(d1/d0,(n[0]+q[0])/2-r.left,(n[1]+q[1])/2-r.top)}});
+const up=e=>{if(!ptr.delete(e.pointerId)||ptr.size)return;box.classList.remove('drag');if(moved)place()};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+box.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=box.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+box.addEventListener('dblclick',e=>{if(e.target.closest('.pin,.ctl,.cats'))return;const r=box.getBoundingClientRect();zoom(1.7,e.clientX-r.left,e.clientY-r.top)});
+$('zin').onclick=()=>zoom(1.5);$('zout').onclick=()=>zoom(1/1.5);$('fitbtn').onclick=e=>{const w=e.currentTarget.textContent==='Hele øya';w?whole():home();e.currentTarget.textContent=w?'Sørdelen':'Hele øya'};$('prbtn').onclick=()=>document.querySelector('.cost').scrollIntoView({behavior:'smooth'});
+const att=()=>{$('att').innerHTML=box.classList.contains('sat')?'Sentinel-2 cloudless, EOX':'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'};
+$('basebtn').onclick=e=>{const s=box.classList.toggle('sat');e.currentTarget.textContent=s?'Kart':'Satellitt';att()};att();
+$('catsbox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(c)off.has(c)?off.delete(c):off.add(c);else{const on=b.getAttribute('aria-pressed')==='false';off.clear();if(on)['by','strand','unik','sight'].forEach(x=>off.add(x))}chips();place()};
+layer.addEventListener('click',e=>{const b=e.target.closest('.pin');if(!b||moved)return;let id=b.dataset.id;if(b.classList.contains('m0')&&e.detail){const r=box.getBoundingClientRect(),x=e.clientX-r.left-v.x,y=e.clientY-r.top-v.y;id=P.filter(p=>!p.lv&&!off.has(p.c)).sort((p,q)=>Math.hypot(p.cx-x,p.cy-y)-Math.hypot(q.cx-x,q.cy-y))[0].id}go(id);if(small()&&scrollY<top0()-4)toMap()});
+const top0=()=>$('kart').getBoundingClientRect().top+scrollY,toMap=b=>scrollTo({top:top0(),behavior:b||'smooth'});
+document.querySelectorAll('.intro,.week,.cost').forEach(s=>s.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){off.delete(by[g.dataset.go].c);chips();go(g.dataset.go,1);toMap()}}));
+
+const chips=()=>{const o=$('onlybo'),bo=['by','strand','unik','sight'].every(x=>off.has(x))&&!['hus','resort','hotell'].some(x=>off.has(x));o.setAttribute('aria-pressed',bo);o.textContent=bo?'Vis alle steder':'Bare steder å bo';$('catsbox').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',!off.has(b.dataset.c)))};
+const km=(a,b)=>{const r=Math.PI/180,x=(b.lo-a.lo)*r*Math.cos((a.la+b.la)/2*r),y=(b.la-a.la)*r;return Math.hypot(x,y)*6371};
+const dist=d=>d<.95?nf(Math.round(d*20)*50)+' m':d.toFixed(1).replace('.',',')+' km';
+function near(p){const bo=/hus|resort|hotell/,s=[...P].filter(q=>q!==p).sort((a,b)=>km(p,a)-km(p,b)),out=[];
+  const add=f=>{const q=s.find(q=>f(q)&&!out.includes(q));if(q)out.push(q)};
+  if(bo.test(p.c)){add(q=>q.c==='by');add(q=>q.c==='strand');add(q=>q.c==='unik')}else{add(q=>q.c==='by');add(q=>/strand|unik/.test(q.c));add(q=>bo.test(q.c));}return out}
+const lis={'CC BY 2.0':'by/2.0','CC BY 4.0':'by/4.0','CC BY-SA 3.0':'by-sa/3.0','CC BY-SA 4.0':'by-sa/4.0','CC BY-NC 2.0':'by-nc/2.0','CC BY-NC-SA 2.0':'by-nc-sa/2.0'};
+const url=c=>/^http/.test(c[3])?c[3]:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(c[3].replace(/ /g,'_'));
+function show(p){
+  const g=p.i.map(k=>`<li><img src="img/${k}.jpg" alt="${C[k][0]}"><small>${C[k][0]}. Foto: ${C[k][1]}</small></li>`).join('');
+  side.innerHTML=`<header class="hd"><span class="tag ${p.c}">${ic(p.c)}${CAT[p.c]}</span><h2>${p.n}</h2><p class="v">${p.v}</p></header><div class="gal"><ul>${g}</ul>${p.i.length>1?'<button class="nv p" type="button" aria-label="Forrige bilde">‹</button><button class="nv n" type="button" aria-label="Neste bilde">›</button>':''}</div>
+  <div class="bd">
+  ${p.pn?`<div class="pr"><p class="n">${p.pl||nf(p.pn)+' €'} <small>per natt for alle fem</small></p><dl><dt>Dere to</dt><dd>${p.r[0]}</dd><dt>Barna</dt><dd>${p.r[1]}</dd><dt>Totalt</dt><dd>${p.tot}</dd><dt>Vilkår</dt><dd>${p.vk}</dd></dl></div>`:''}
+  <p>${p.t}</p>
+  <div class="pc"><div><h3>Bra</h3><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>Vær obs på</h3><ul>${p.o.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+  ${N[p.id]?`<div class="ps"><h3>I reisepressen</h3>${N[p.id].map(([a,b,c])=>`<p><a href="${c}" target="_blank" rel="noopener">${a}</a> ${b}</p>`).join('')}</div>`:''}
+  <dl class="fx">${p.f.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+  <div class="lk">${(p.l||[]).map(([a,b],i)=>`<a class="${i?'':'m'}" href="${b}" target="_blank" rel="noopener">${a}</a>`).join('')}<a href="https://www.google.com/maps/search/?api=1&query=${p.la},${p.lo}" target="_blank" rel="noopener">Google Maps</a></div>
+  <div class="nr"><h3>Nærmest i luftlinje</h3>${near(p).map(q=>`<button type="button" data-go="${q.id}"><i class="${q.c}">${ic(q.c)}</i><span>${q.n}</span><b>${dist(km(p,q))}</b></button>`).join('')}</div></div>`;
+  side.innerHTML=side.innerHTML.replace(/>[^<]+</g,t=>t.replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/(\d) (?=€|m²|min|km|cm|meter)/g,'$1\u00a0'));side.scrollTop=0;
+}
+side.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go,1);if(small())toMap();return}const n=e.target.closest('.nv');if(n){const u=side.querySelector('.gal ul');u.scrollBy({left:(n.classList.contains('n')?1:-1)*u.clientWidth,behavior:'smooth'})}});
+side.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const u=side.querySelector('.gal ul');u.scrollBy({left:(e.key==='ArrowRight'?1:-1)*u.clientWidth,behavior:'smooth'})}});
+function go(id,pan){if(!by[id])return;sel=id;Object.values(pins).forEach(b=>{b.classList.toggle('on',b.dataset.id===id);0});show(by[id]);place();
+  if(pan){const p=by[id],w=box.clientWidth,h=box.clientHeight,sx=p.x*v.k+v.x,sy=p.y*v.k+v.y;if(sx<50||sy<90||sx>w-90||sy>h-40){v.x=w/2-p.x*v.k;v.y=h/2-p.y*v.k;clamp();draw()}}
+  if(ready&&location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+addEventListener('hashchange',()=>{const s=location.hash.slice(1);if(by[s])go(s,1)});
+
+const bo=P.filter(p=>p.pn).sort((a,b)=>a.pn-b.pn);
+$('rows').innerHTML=bo.map(p=>`<button type="button" class="row ${p.c}" data-id="${p.id}"><span class="nm"><i>${ic(p.c)}</i>${p.n}</span><span class="set">${p.k}</span><span class="bar"><div style="width:${(p.px||p.pn)/2448*100}%"></div><p><b>${p.pl||nf(p.pn)+' €'}</b> per natt, ${p.tot}</p></span></button>`).join('');
+$('rows').onclick=e=>{const b=e.target.closest('.row');if(b){off.delete(by[b.dataset.id].c);chips();go(b.dataset.id,1);toMap()}};
+$('media').innerHTML=M.map(([a,y,t,l])=>`<div><dt>${a}<small>${y}</small></dt><dd><p>${t}</p><small>${l.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</small></dd></div>`).join('');
+$('cred').innerHTML=Object.values(C).map(c=>`<li><a href="${url(c)}">${c[0]}</a>, ${c[1]}, <a href="https://creativecommons.org/licenses/${lis[c[2]]}/">${c[2]}</a></li>`).join('');
+
+$('tomap').onclick=()=>toMap();addEventListener('scroll',()=>{$('tomap').hidden=scrollY<top0()+240},{passive:true});
+let lw=0;const ro=new ResizeObserver(()=>{if(Math.abs(box.clientWidth-lw)>30){lw=box.clientWidth;home()}});ro.observe(box);
+home();lw=box.clientWidth;{const s=location.hash.slice(1);go(by[s]?s:'chora',by[s]);if(by[s])toMap('instant')}
+ready=1;document.fonts?.ready.then(()=>place());
+}
+</script>
+</body>
+</html>
